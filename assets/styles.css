@@ -1710,6 +1710,39 @@ ol {
   transform: translate(3px, -3px);
 }
 
+.project-link--action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  color: #d8d9dc;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  appearance: none;
+  transition: border-color 0.25s var(--ease), background-color 0.25s var(--ease), color 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+.project-link--action:hover {
+  border-color: rgba(201, 245, 107, 0.55);
+  background: rgba(201, 245, 107, 0.1);
+  color: var(--text);
+}
+
+.project-link--action:active {
+  transform: translateY(1px);
+}
+
+.project-link--action:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .work-footer {
   display: flex;
   align-items: center;

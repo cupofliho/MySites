@@ -226,8 +226,9 @@
         const mediaImage = project.image
           ? `<img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.title)} — project preview" loading="lazy">`
           : "";
-        const mediaVideo = !project.videoOnClick && project.video
-          ? `<video src="${escapeHtml(project.video)}" poster="${project.image ? escapeHtml(project.image) : ""}" preload="metadata" loop playsinline aria-label="${escapeHtml(project.title)} — video"></video>`
+        const hoverSource = project.hoverVideo || (!project.videoOnClick ? project.video : "");
+        const mediaVideo = hoverSource
+          ? `<video src="${escapeHtml(hoverSource)}" poster="${project.image ? escapeHtml(project.image) : ""}" preload="metadata" loop playsinline aria-label="${escapeHtml(project.title)} — video"></video>`
           : "";
         const draw = artwork[project.visual] || artwork.atlas;
         media.innerHTML = (mediaVideo || mediaImage
@@ -254,9 +255,9 @@
             <span class="project-result"><strong>${escapeHtml(project.result?.value || "")}</strong>${escapeHtml(project.result?.label || "")}</span>
             ${
               project.videoOnClick
-                ? `<button class="project-link" type="button" data-video-sources="${escapeHtml([project.video, project.videoFallback].filter(Boolean).join("|"))}">${escapeHtml(project.cta || "Watch demo")} ${arrowSvg}</button>`
+                ? `<button class="project-link project-link--action" type="button" data-video-sources="${escapeHtml([project.video, project.videoFallback].filter(Boolean).join("|"))}">${escapeHtml(project.cta || "Watch demo")} ${arrowSvg}</button>`
                 : hasLink
-                  ? `<a class="project-link" href="${escapeHtml(safeUrl)}">${escapeHtml(project.cta || "View case study")} ${arrowSvg}</a>`
+                  ? `<a class="project-link project-link--action" href="${escapeHtml(safeUrl)}">${escapeHtml(project.cta || "View case study")} ${arrowSvg}</a>`
                   : `<span class="project-link">Case study ${arrowSvg}</span>`
             }
           </div>
@@ -398,10 +399,13 @@
     grid.dataset.videoBound = "true";
 
     const play = (event) => {
-      const media = event.target.closest(".project-media");
-      if (!media) return;
-      const video = media.querySelector("video");
+      const project = event.target.closest(".project");
+      if (!project) return;
+      const video = project.querySelector(".project-media video");
       if (!video) return;
+      grid.querySelectorAll(".project-media video").forEach((other) => {
+        if (other !== video) other.pause();
+      });
       video.muted = true;
       video.play().catch(() => {});
     };
