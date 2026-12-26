@@ -39,7 +39,7 @@ initials: "LH",
   /* ------------------------------------------------------------------ */
   headline: ["I build software", "that feels", "exactly like how you want it"],
   lede: "I'm have been building software for a combined 4 years of learning, turning complex ideas into fast, accessible products. I care about the details users never see — while chasing for systems that never break.",
-  roles: ["Full-stack engineer"],
+  roles: ["Software Engineering Student"],
   meta: [
     { label: "Based in", value: "Singapore" },
     { label: "Focus", value: "Effective Systems" },
