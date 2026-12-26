@@ -73,38 +73,45 @@ initials: "LH",
   /* Stats                                                               */
   /* ------------------------------------------------------------------ */
   stats: [
-    { value: 6, suffix: "+", label: "Years shipping products" },
-    { value: 30, suffix: "+", label: "Projects delivered" },
-    { value: 8, label: "Product teams supported" }
+    { value: 2, label: "Institutions" },
+    { value: 1, label: "Industry internship" }
   ],
 
   /* ------------------------------------------------------------------ */
   /* About                                                               */
   /* ------------------------------------------------------------------ */
   about: {
-    titleLines: ["Detail is a feature,", "not an afterthought."],
-    lead: "I like problems in the messy middle: a feature that sounds simple but touches auth, data, performance and a dozen edge cases. I start with the user, then reach for the simplest system that can carry it.",
+    titleLines: ["Hi, I'm Li Heng.", "ICT student @ SIT"],
+    lead: "I am currently an Information and Communication Technology Student @ Singapore Institute of Technology, majoring in Software Engineering.",
     paragraphs: [
-      "Over the past six years I've worked across product and engineering teams, shipping dashboards, developer tools and consumer experiences. My sweet spot is the boundary between design and engineering — turning a fuzzy brief into interfaces that feel obvious and code that's easy to change.",
-      "These days I lean toward product engineering: close to the design, comfortable in a codebase, and happiest when a release quietly happens without a war room. I write a lot of tests, a lot of documentation, and very few clever one-liners."
+      "I started studying IT by learning through W3Schools, Stack Overflow and practice. In this day and age, AI has become an essential tool to speed up projects and bridge the knowledge gap. I am focused on building clean, scalable, and user-focused applications, and exploring how AI can help me produce solutions in a much quicker time span. I enjoy learning about new technologies, and I love exploring and tuning the tools I have on hand."
     ],
     values: [
       {
         index: "01",
-        title: "Clarity over cleverness",
-        text: "Readable code and clear communication move faster than impressive abstractions."
+        title: "School Prize Presentation Web App",
+        text: "Final Year Project @ Nanyang Polytechnic. Built a web app that changes presentation slides according to the order students registered for attendance, makes taking attendance easy via QR code, arranges students automatically according to planned seating, assigns seats for different groups (module leads, Yr1–Yr3), and exports student attendance. [TypeScript, Node.js, MongoDB]"
       },
       {
         index: "02",
-        title: "Measure, then decide",
-        text: "I'd rather ship a small thing, watch how it's used, and iterate with evidence."
+        title: "Gesture-Based Computer Controls",
+        text: "Module Project @ Nanyang Polytechnic. Used ultrasonic sensors and an Arduino Uno to let gestures play games and control YouTube. [Arduino, Python]"
       },
       {
         index: "03",
-        title: "Own the whole path",
-        text: "From first sketch to monitoring and maintenance, I stay close to the outcome."
+        title: "Parts Order & Inventory Dashboard",
+        text: "Internship Project @ NOK Asia. Redesigned an old dashboard with a fresh look, added progress bars and drop-down menus for easier data viewing, and gathered feedback in meetings before implementing it. [C++, HTML, CSS]"
       }
-    ]
+    ],
+    focus: [
+      "Building software to streamline daily tasks for me, my family and friends",
+      "Taking on AWS certs and AI courses from Anthropic",
+      "Exploring GitHub repositories for better AI usage",
+      "Fine-tuning AI agents to produce software that is straightforward and effective",
+      "Experimenting with local AI models on consumer hardware",
+      "Exploring AI skills for effective token usage"
+    ],
+    closing: "Always looking forward to meeting with all kinds of people! Do reach out to collaborate on projects or discuss opportunities."
   },
 
   /* ------------------------------------------------------------------ */
@@ -112,7 +119,7 @@ initials: "LH",
   /* ------------------------------------------------------------------ */
   /* Set any of these to false to hide that section and its links.       */
   showWork: true,
-  showAbout: false,
+  showAbout: true,
   showExperience: true,
 
   /* visual can be: "atlas" | "relay" | "orbit"                         */

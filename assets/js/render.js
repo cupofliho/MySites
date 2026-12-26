@@ -289,6 +289,14 @@
         .join("");
     }
 
+    const aboutFocus = $("#aboutFocus");
+    if (aboutFocus && Array.isArray(about.focus)) {
+      aboutFocus.innerHTML = about.focus.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+    }
+
+    const aboutClosing = $("#aboutClosing");
+    if (aboutClosing && about.closing) aboutClosing.textContent = about.closing;
+
     const stats = $("#stats");
     if (stats && Array.isArray(SITE.stats)) {
       stats.innerHTML = SITE.stats
