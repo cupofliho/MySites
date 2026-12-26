@@ -123,7 +123,7 @@ initials: "LH",
       subtitle: "AI Agent Project 1",
       description:
         "Experimented with AI agent coding capabilities for the first time.",
-      tags: ["JavaScript", "CSS", "HTML"],
+      tags: ["JavaScript", "Canvas", "HTML"],
       result: { value: "1", label: "self-contained file" },
       visual: "atlas",
       image: "assets/projects/flappy-bird.jpg",
@@ -132,6 +132,36 @@ initials: "LH",
       url: "./projects/flappy-bird.html"
     },
     
+    {
+      index: "02",
+      type: "Platformer",
+      title: "Transformers Run",
+      subtitle: "Transform Run",
+      description:
+        "Second try with testing the AI agent with making games",
+      tags: ["JavaScript", "CSS", "HTML"],
+      result: { value: "1", label: "self-contained game" },
+      visual: "orbit",
+      image: "assets/projects/optimus-prime-2.jpg",
+      url: "./projects/optimus-prime-run.html",
+      cta: "Play Transformers Run"
+    },
+    {
+      index: "03",
+      type: "Dashboard",
+      title: "Dashboard v2",
+      subtitle: "Orbit command center",
+      description:
+        "Asked AI to make something specific to track sessions, event and race dashboard with live data, filters, and a dark command-center layout.",
+      tags: ["JavaScript", "TypeScript", "SQL.js"],
+      result: { value: "10s", label: "data refresh" },
+      visual: "relay",
+      image: "assets/projects/dashboard-v2.jpg",
+      video: "assets/projects/dashboard-v2.mp4?v=2",
+      videoFallback: "assets/projects/dashboard-v2.webm?v=2",
+      cta: "Watch demo",
+      videoOnClick: true
+    },
   ],
 
   /* ------------------------------------------------------------------ */

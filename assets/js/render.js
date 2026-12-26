@@ -212,22 +212,28 @@
 
         const safeUrl = safeHref(project.url);
         const hasLink = safeUrl !== "#";
-        const media = document.createElement(hasLink ? "a" : "div");
+        const interactive = hasLink || Boolean(project.videoOnClick);
+        const media = document.createElement(interactive ? (hasLink ? "a" : "button") : "div");
         media.className = "project-media";
         if (hasLink) {
           media.href = safeUrl;
           media.setAttribute("aria-label", `${project.title} ${project.subtitle} — ${project.cta || "view project"}`);
+        } else if (project.videoOnClick) {
+          media.type = "button";
+          media.dataset.videoSources = [project.video, project.videoFallback].filter(Boolean).join("|");
+          media.setAttribute("aria-label", `${project.title} ${project.subtitle} — play video`);
         }
         const mediaImage = project.image
           ? `<img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.title)} — project preview" loading="lazy">`
           : "";
-        const mediaVideo = project.video
+        const mediaVideo = !project.videoOnClick && project.video
           ? `<video src="${escapeHtml(project.video)}" poster="${project.image ? escapeHtml(project.image) : ""}" preload="metadata" loop playsinline aria-label="${escapeHtml(project.title)} — video"></video>`
           : "";
         const draw = artwork[project.visual] || artwork.atlas;
         media.innerHTML = (mediaVideo || mediaImage
           ? `${mediaVideo || mediaImage}<span class="project-arrow">${arrowSvg}</span>`
           : `${draw()}<span class="project-arrow">${arrowSvg}</span>`);
+        if (project.videoOnClick) media.classList.add("project-media--button");
 
         const body = document.createElement("div");
         body.className = "project-body";
@@ -247,9 +253,11 @@
           <div class="project-foot">
             <span class="project-result"><strong>${escapeHtml(project.result?.value || "")}</strong>${escapeHtml(project.result?.label || "")}</span>
             ${
-              hasLink
-                ? `<a class="project-link" href="${escapeHtml(safeUrl)}">${escapeHtml(project.cta || "View case study")} ${arrowSvg}</a>`
-                : `<span class="project-link">Case study ${arrowSvg}</span>`
+              project.videoOnClick
+                ? `<button class="project-link" type="button" data-video-sources="${escapeHtml([project.video, project.videoFallback].filter(Boolean).join("|"))}">${escapeHtml(project.cta || "Watch demo")} ${arrowSvg}</button>`
+                : hasLink
+                  ? `<a class="project-link" href="${escapeHtml(safeUrl)}">${escapeHtml(project.cta || "View case study")} ${arrowSvg}</a>`
+                  : `<span class="project-link">Case study ${arrowSvg}</span>`
             }
           </div>
         `;
@@ -402,6 +410,45 @@
     grid.addEventListener("focusin", play);
   }
 
+  function initVideoModal() {
+    const modal = $("#videoModal");
+    const player = $("#videoModalPlayer");
+    if (!modal || !player || modal.dataset.bound === "true") return;
+    modal.dataset.bound = "true";
+
+    const close = () => {
+      modal.hidden = true;
+      player.pause();
+      player.innerHTML = "";
+      player.load();
+    };
+
+    document.addEventListener("click", (event) => {
+      const trigger = event.target.closest("[data-video-sources], [data-video-src]");
+      if (trigger) {
+        const sources = (trigger.getAttribute("data-video-sources") || "").split("|").filter(Boolean);
+        player.innerHTML = "";
+        sources.forEach((src) => {
+          const source = document.createElement("source");
+          source.src = src;
+          source.type = src.split("?")[0].endsWith(".webm") ? "video/webm" : "video/mp4";
+          player.appendChild(source);
+        });
+        player.muted = true;
+        modal.hidden = false;
+        const play = () => player.play().catch(() => {});
+        play();
+        player.addEventListener("canplay", play, { once: true });
+        return;
+      }
+      if (event.target.closest("[data-video-close]")) close();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !modal.hidden) close();
+    });
+  }
+
   function renderAll() {
     renderSectionVisibility();
     renderStatic();
@@ -410,6 +457,7 @@
     renderMarquee();
     renderProjects();
     bindProjectVideos();
+    initVideoModal();
     renderAbout();
     renderTimeline();
     renderSocials();
