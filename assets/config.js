@@ -18,6 +18,7 @@ window.SITE = {
   /* Basic info                                                          */
   /* ------------------------------------------------------------------ */
   name: "Chong Li Heng",
+initials: "LH",
   role: "Aspiring Software Engineer",
   title: "Chong Li Heng — Aspiring Software Engineer",
   description:
@@ -121,11 +122,14 @@ window.SITE = {
       title: "Flappy Bird",
       subtitle: "AI Agent Project 1",
       description:
-        "Experimented with AI agent coding capabilities for the fist time.",
-      tags: ["TypeScript", "Go", "React", "PostgreSQL"],
-      result: { value: "", label: "" },
+        "Experimented with AI agent coding capabilities for the first time.",
+      tags: ["JavaScript", "CSS", "HTML"],
+      result: { value: "1", label: "self-contained file" },
       visual: "atlas",
-      url: "#"
+      image: "assets/projects/flappy-bird.jpg",
+      video: "assets/projects/flappy-bird.mp4",
+      cta: "Play Flappy Bird",
+      url: "./projects/flappy-bird.html"
     },
     
   ],

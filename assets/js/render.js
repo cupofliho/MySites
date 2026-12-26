@@ -19,12 +19,13 @@
 
     const siteName = SITE.name || "Portfolio";
     const initials =
+      SITE.initials ||
       siteName
         .split(/\s+/)
         .filter(Boolean)
         .slice(0, 2)
         .map((word) => word[0].toUpperCase())
-        .join("") || "AR";
+        .join("") || "LH";
 
     $$("[data-site-name]").forEach((element) => {
       element.textContent = siteName;
@@ -215,10 +216,18 @@
         media.className = "project-media";
         if (hasLink) {
           media.href = safeUrl;
-          media.setAttribute("aria-label", `${project.title} ${project.subtitle} — view case study`);
+          media.setAttribute("aria-label", `${project.title} ${project.subtitle} — ${project.cta || "view project"}`);
         }
+        const mediaImage = project.image
+          ? `<img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.title)} — project preview" loading="lazy">`
+          : "";
+        const mediaVideo = project.video
+          ? `<video src="${escapeHtml(project.video)}" poster="${project.image ? escapeHtml(project.image) : ""}" preload="metadata" loop playsinline aria-label="${escapeHtml(project.title)} — video"></video>`
+          : "";
         const draw = artwork[project.visual] || artwork.atlas;
-        media.innerHTML = `${draw()}<span class="project-arrow">${arrowSvg}</span>`;
+        media.innerHTML = (mediaVideo || mediaImage
+          ? `${mediaVideo || mediaImage}<span class="project-arrow">${arrowSvg}</span>`
+          : `${draw()}<span class="project-arrow">${arrowSvg}</span>`);
 
         const body = document.createElement("div");
         body.className = "project-body";
@@ -239,7 +248,7 @@
             <span class="project-result"><strong>${escapeHtml(project.result?.value || "")}</strong>${escapeHtml(project.result?.label || "")}</span>
             ${
               hasLink
-                ? `<a class="project-link" href="${escapeHtml(safeUrl)}">View case study ${arrowSvg}</a>`
+                ? `<a class="project-link" href="${escapeHtml(safeUrl)}">${escapeHtml(project.cta || "View case study")} ${arrowSvg}</a>`
                 : `<span class="project-link">Case study ${arrowSvg}</span>`
             }
           </div>
@@ -375,6 +384,24 @@
     });
   }
 
+  function bindProjectVideos() {
+    const grid = $("#projectGrid");
+    if (!grid || grid.dataset.videoBound) return;
+    grid.dataset.videoBound = "true";
+
+    const play = (event) => {
+      const media = event.target.closest(".project-media");
+      if (!media) return;
+      const video = media.querySelector("video");
+      if (!video) return;
+      video.muted = true;
+      video.play().catch(() => {});
+    };
+
+    grid.addEventListener("mouseover", play);
+    grid.addEventListener("focusin", play);
+  }
+
   function renderAll() {
     renderSectionVisibility();
     renderStatic();
@@ -382,6 +409,7 @@
     renderCodeCard();
     renderMarquee();
     renderProjects();
+    bindProjectVideos();
     renderAbout();
     renderTimeline();
     renderSocials();

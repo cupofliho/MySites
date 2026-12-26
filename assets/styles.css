@@ -2958,3 +2958,17 @@ body.no-about .section.about {
 body.no-experience .section.experience {
   display: none;
 }
+
+.project-media img,
+.project-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background: #0e1013;
+}
+
+.project-media video {
+  background: #000;
+  pointer-events: none;
+}
