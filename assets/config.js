@@ -218,7 +218,7 @@ initials: "LH",
       company: "Nanyang Polytechnic",
       location: "Singapore",
       summary:
-        "Started by IT Journey by learning the fundamentals here. Along the way specialised in Software.",
+        "Started my IT Journey by learning the fundamentals here. Along the way specialised in Software.",
       tags: ["UX", "Testing", "Java", "Javascript", "CSS", "Python", "PHP", "PHPMyAdmin","SQL","MongoDB","Typescript","Adobe Photoshop","Adobe Illustrator","Node.js","C++","Java","Javascript","Docker","Github"]
     }
   ],
