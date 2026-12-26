@@ -108,50 +108,26 @@ window.SITE = {
   /* Projects                                                            */
   /* ------------------------------------------------------------------ */
   /* Set any of these to false to hide that section and its links.       */
-  showWork: false,
+  showWork: true,
   showAbout: false,
-  showExperience: false,
+  showExperience: true,
 
   /* visual can be: "atlas" | "relay" | "orbit"                         */
   /* Add "wide": true to make the last project span the full row.        */
   projects: [
     {
       index: "01",
-      type: "SaaS platform",
-      title: "Atlas",
-      subtitle: "Analytics",
+      type: "Simple Flappy Bird Game",
+      title: "Flappy Bird",
+      subtitle: "AI Agent Project 1",
       description:
-        "A real-time analytics workspace for teams who need to spot signal in noisy data. Designed for dense tables, fast filtering and a calm reading experience.",
+        "Experimented with AI agent coding capabilities for the fist time.",
       tags: ["TypeScript", "Go", "React", "PostgreSQL"],
-      result: { value: "2.4M", label: "events / day" },
+      result: { value: "", label: "" },
       visual: "atlas",
       url: "#"
     },
-    {
-      index: "02",
-      type: "Realtime collaboration",
-      title: "Relay",
-      subtitle: "Design tools",
-      description:
-        "A collaborative canvas where multiple people can edit, comment and move ideas together without the screen ever feeling stuck.",
-      tags: ["WebSockets", "CRDT", "React", "TypeScript"],
-      result: { value: "<160ms", label: "sync latency" },
-      visual: "relay",
-      url: "#"
-    },
-    {
-      index: "03",
-      type: "Developer platform",
-      title: "Orbit",
-      subtitle: "API infrastructure",
-      description:
-        "An API gateway and observability layer that gives teams one place to manage traffic, quotas and alerts without writing bespoke glue.",
-      tags: ["Go", "GraphQL", "Kubernetes", "OpenTelemetry"],
-      result: { value: "99.99%", label: "uptime" },
-      visual: "orbit",
-      wide: true,
-      url: ""
-    }
+    
   ],
 
   /* ------------------------------------------------------------------ */
@@ -159,40 +135,31 @@ window.SITE = {
   /* ------------------------------------------------------------------ */
   experience: [
     {
-      period: "2023 — Present",
-      role: "Senior Software Engineer",
-      company: "Northwind Labs",
-      location: "Berlin · Remote",
+      period: "2026 — Present",
+      role: "Software Engineering Major",
+      company: "Singapore Institude of Technology",
+      location: "Singapore",
       summary:
-        "Lead the product engineering team for a B2B analytics platform. Shaped the migration to a shared design system, cut release friction and mentored three engineers.",
-      tags: ["Leadership", "TypeScript", "Go", "Product"]
+        "Learning the foundations again, building projects and connections",
+      tags: ["Docker","Github", "CI/CD", "OOP", "Assembly", "Arduino","C++","Assembly","SQL","Python"]
     },
     {
-      period: "2021 — 2023",
-      role: "Software Engineer",
-      company: "Kite",
-      location: "Remote",
+      period: "2024",
+      role: "Full Stack Software Engineer Intern",
+      company: "NOK Asia",
+      location: "Singapore",
       summary:
-        "Built realtime collaboration features and internal tooling. Owned the front-end architecture for a design tool used by 40k weekly users.",
-      tags: ["WebSockets", "React", "Performance"]
+        "Developed and shipped a full-stack inventory management web application, modernized legacy web apps across both frontend and backend, and designed mobile UIs. Also contributed to internal communications by redesigning company intranet pages and producing milestone videos using copyright-free music.",
+      tags: ["C++", "HTML", "CSS","Canva", "Adobe Illustrator"]
     },
     {
-      period: "2019 — 2021",
-      role: "Full-stack Developer",
-      company: "Studio Halo",
-      location: "Lisbon",
+      period: "2021 — 2024",
+      role: "Diploma in Infocomm and Media Engineeringh",
+      company: "Nanyang Polytechnic",
+      location: "Singapore",
       summary:
-        "Delivered marketing sites and customer portals end to end, from database schema to deployment pipeline.",
-      tags: ["Node.js", "Rails", "CSS"]
-    },
-    {
-      period: "2017 — 2019",
-      role: "Engineering Intern",
-      company: "Fractal Systems",
-      location: "Munich",
-      summary:
-        "Worked on internal tooling and automated the test suite, reducing release time by half.",
-      tags: ["Python", "Testing", "CI"]
+        "Started by IT Journey by learning the fundamentals here. Along the way specialised in Software.",
+      tags: ["UX", "Testing", "Java", "Javascript", "CSS", "Python", "PHP", "PHPMyAdmin","SQL","MongoDB","Typescript","Adobe Photoshop","Adobe Illustrator","Node.js","C++","Java","Javascript","Docker","Github"]
     }
   ],
 
@@ -200,13 +167,12 @@ window.SITE = {
   /* Social links                                                        */
   /* ------------------------------------------------------------------ */
   socials: [
-    { label: "GitHub", href: "https://github.com/yourhandle" },
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/yourhandle" },
-    // { label: "X", href: "https://x.com/yourhandle" }
+    { label: "GitHub", href: "https://github.com/cupofliho" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/liheng-tech/" },
   ],
 
   /* ------------------------------------------------------------------ */
   /* Footer                                                              */
   /* ------------------------------------------------------------------ */
-  footerNote: "Built as a template. Edit config.js to make it yours."
+  footerNote: ""
 };
