@@ -170,7 +170,7 @@ initials: "LH",
       title: "Galaxy Drift",
       subtitle: "Interactive galaxy",
       description:
-        "An interactive spiral galaxy rendered with Three.js: drag to orbit, scroll to zoom, and click any star to focus the camera and open its fact sheet.",
+        "This was the project that really impressed me, I asked AI to create an interactive galaxy and within 2 interations this was the result. From then on I knew I could trust AI agents to create good interactive UI",
       tags: ["Three.js", "React", "WebGL"],
       result: { value: "1", label: "self-contained page" },
       visual: "orbit",
