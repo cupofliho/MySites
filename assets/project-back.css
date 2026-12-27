@@ -1,0 +1,49 @@
+/* Shared back-to-portfolio control for project pages. */
+.project-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(8, 10, 14, 0.55);
+  color: inherit;
+  font: 600 11px/1 ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+
+.project-back:hover {
+  border-color: rgba(201, 245, 107, 0.6);
+  background: rgba(201, 245, 107, 0.12);
+}
+
+.project-back:focus-visible {
+  outline: 2px solid #c9f56b;
+  outline-offset: 2px;
+}
+
+.project-back span {
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* Galaxy's brand shell is intentionally non-interactive. */
+.brand .project-back {
+  pointer-events: auto;
+}
+
+
+/* Keep the Flappy back control at the left edge of its top bar. */
+.flappy-project .topbar > .project-back {
+  margin-right: auto;
+}
+
+.flappy-project .topbar > .best {
+  margin-right: 0;
+}
