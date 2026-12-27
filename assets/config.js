@@ -202,6 +202,19 @@ initials: "LH",
       cta: "Explore Anatomy Atlas",
       wide: true
     },
+    {
+      index: "06",
+      type: "Workshop game",
+      title: "Bolt & Blueprint",
+      subtitle: "Build your car",
+      description:
+        "A small Three.js workshop puzzle: walk around, collect 12 loose parts, seat them in the assembly bays, and build one of four vehicles.",
+      tags: ["React", "Three.js", "TypeScript", "Vite"],
+      result: { value: "12", label: "parts" },
+      image: "assets/projects/bolt-and-blueprint.png",
+      url: "./projects/bolt-and-blueprint/index.html",
+      cta: "Play Bolt & Blueprint"
+    },
   ],
 
   /* ------------------------------------------------------------------ */
