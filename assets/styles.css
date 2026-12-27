@@ -420,6 +420,24 @@ ol {
   line-height: 1.6;
 }
 
+.skills-dialog__body {
+  display: grid;
+  gap: 14px;
+}
+
+.file-warning__code {
+  margin: 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
 .skills-dialog__close {
   display: grid;
   place-items: center;
@@ -2507,6 +2525,10 @@ ol {
 
   .section-aside p {
     max-width: 560px;
+  }
+
+  .project {
+    grid-column: 1 / -1;
   }
 
   .project--featured,

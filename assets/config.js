@@ -188,6 +188,20 @@ initials: "LH",
       url: "./projects/galaxy-drift.html",
       cta: "Explore Galaxy Drift"
     },
+    {
+      index: "05",
+      type: "Interactive 3D",
+      title: "Anatomy Atlas",
+      subtitle: "Interactive anatomy explorer",
+      description:
+        "A searchable 3D anatomy atlas with 196 structures across muscles, organs, bones, vessels and nerves. Explore the body, inspect each structure, and run contraction and relaxation motions.",
+      tags: ["Three.js", "React", "TypeScript", "WebGL"],
+      result: { value: "196", label: "structures" },
+      image: "assets/projects/anatomy-atlas.jpg",
+      url: "./projects/anatomy-atlas/index.html",
+      cta: "Explore Anatomy Atlas",
+      wide: true
+    },
   ],
 
   /* ------------------------------------------------------------------ */

@@ -605,6 +605,28 @@
     </div>
   </div>
 
+  <dialog class="skills-dialog" id="fileWarning" aria-labelledby="fileWarningTitle">
+    <div class="skills-dialog__card">
+      <header class="skills-dialog__head">
+        <div>
+          <p class="kicker">Local server required</p>
+          <h2 class="skills-dialog__title" id="fileWarningTitle">Open the portfolio through a local server</h2>
+          <p class="skills-dialog__desc">Anatomy Atlas loads model files with ES modules. Browsers block that when the portfolio is opened directly as a file, which is why the page can appear blank.</p>
+        </div>
+        <button class="skills-dialog__close" type="button" data-file-warning-close aria-label="Close">&times;</button>
+      </header>
+      <div class="skills-dialog__body">
+        <pre class="file-warning__code">cd /workspace/Portfolio
+python3 -m http.server 8000</pre>
+        <p class="skills-dialog__desc">Then open <code>http://localhost:8000/</code> and click <strong>Explore Anatomy Atlas</strong>. On Windows, use <code>py -m http.server 8000</code> instead.</p>
+      </div>
+      <footer class="skills-dialog__foot">
+        <span>The portfolio itself works as a file; only the 3D app needs the server.</span>
+        <button class="btn btn-primary" type="button" data-file-warning-close>Back to portfolio</button>
+      </footer>
+    </div>
+  </dialog>
+
   <noscript>
 
     <p class="noscript">This portfolio uses JavaScript to render its content. Please enable it to view the site.</p>
@@ -628,6 +650,8 @@
   <script src="assets/js/skills.js"></script>
 
   <script src="assets/js/main.js"></script>
+
+  <script src="assets/js/anatomy-guard.js"></script>
 
 </body>
 
