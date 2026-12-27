@@ -1,4 +1,5 @@
-/* Add a top-left return-to-portfolio link to project pages. */
+/* Add a top-left return-to-portfolio link and remove the anatomy
+   top-right "Publish to GitHub" button where present. */
 (function () {
   "use strict";
 
@@ -19,6 +20,26 @@
     return link;
   }
 
+  function removePublish() {
+    var bar = document.querySelector(".topbar-actions");
+    var candidates = [];
+
+    if (bar) {
+      candidates = Array.prototype.slice.call(bar.querySelectorAll("button, a"));
+    } else {
+      candidates = Array.prototype.slice.call(
+        document.querySelectorAll("button, a")
+      ).filter(function (el) {
+        return !el.closest("dialog, [role='dialog']");
+      });
+    }
+
+    candidates.forEach(function (el) {
+      var label = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (/publish to github/i.test(label)) el.remove();
+    });
+  }
+
   function tryInsert() {
     if (inserted) return;
     for (var i = 0; i < selectors.length; i += 1) {
@@ -30,16 +51,17 @@
     }
   }
 
+  removePublish();
   tryInsert();
 
-  if (!inserted && "MutationObserver" in window) {
+  if ("MutationObserver" in window) {
     var observer = new MutationObserver(function () {
+      removePublish();
       tryInsert();
-      if (inserted) observer.disconnect();
     });
     observer.observe(document.documentElement, { childList: true, subtree: true });
     window.setTimeout(function () {
-      if (!inserted) observer.disconnect();
+      observer.disconnect();
     }, 5000);
   }
 })();
