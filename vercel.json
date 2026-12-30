@@ -36,6 +36,15 @@
           "value": "max-age=31536000"
         }
       ]
+    },
+    {
+      "source": "/(.*\\.html|/)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
     }
   ]
 }

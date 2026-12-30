@@ -264,6 +264,10 @@ main,
   display: none;
 }
 
+body.blob-paused #blobCanvas {
+  display: none;
+}
+
 .hero-scrim {
   position: absolute;
   inset: 0;

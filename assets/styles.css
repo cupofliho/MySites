@@ -1351,6 +1351,10 @@ button {
   touch-action: none;
 }
 
+@media (pointer: coarse) {
+  .rail-viewport { touch-action: none; }
+}
+
 .rail-viewport.is-dragging .project:hover {
   transform: translateY(0);
 }

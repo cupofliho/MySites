@@ -32,13 +32,16 @@
       return;
     }
 
-    var isMobile = window.matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 820;
+    var isMobile = window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 820;
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var lowEnd = isMobile && ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 4));
 
     // Mobile gets a lighter field, a coarser fluid grid and a 1x drawing
-    // buffer. The background is soft, so the extra resolution buys nothing
-    // while the fill-rate cost of every particle is paid on every frame.
-    var pixelRatioCap = isMobile ? 1 : 2;
+    // buffer; low-end phones get a minimal field. The background is soft,
+    // so the extra resolution buys nothing while the fill-rate cost of every
+    // particle is paid on every frame.
+    var pixelRatioCap = lowEnd ? 1 : isMobile ? 1 : 2;
+    var RENDER_SCALE = 1;
 
     var renderer;
     try {
@@ -59,28 +62,38 @@
     renderer.setClearAlpha(0);
     renderer.autoClear = false;
 
-    var PARTICLE_COUNT = isMobile ? 5500 : 140000;
-    var TEX_SIZE = isMobile ? 256 : 512;
+    var PARTICLE_COUNT = lowEnd ? 2200 : isMobile ? 5500 : 140000;
+    var TEX_SIZE = lowEnd ? 128 : isMobile ? 256 : 512;
 
-    var FLUID = isMobile
+    var FLUID = lowEnd
       ? {
-          SIM: 56,
-          DYE: 112,
+          SIM: 40,
+          DYE: 96,
           VELOCITY_DISSIPATION: 0.98,
           DENSITY_DISSIPATION: 0.97,
           PRESSURE_DISSIPATION: 0.95,
-          PRESSURE_ITERATIONS: 2,
-          CURL: 6
+          PRESSURE_ITERATIONS: 1,
+          CURL: 4
         }
-      : {
-          SIM: 192,
-          DYE: 384,
-          VELOCITY_DISSIPATION: 0.98,
-          DENSITY_DISSIPATION: 0.97,
-          PRESSURE_DISSIPATION: 0.95,
-          PRESSURE_ITERATIONS: 5,
-          CURL: 30
-        };
+      : isMobile
+        ? {
+            SIM: 56,
+            DYE: 112,
+            VELOCITY_DISSIPATION: 0.98,
+            DENSITY_DISSIPATION: 0.97,
+            PRESSURE_DISSIPATION: 0.95,
+            PRESSURE_ITERATIONS: 2,
+            CURL: 6
+          }
+        : {
+            SIM: 192,
+            DYE: 384,
+            VELOCITY_DISSIPATION: 0.98,
+            DENSITY_DISSIPATION: 0.97,
+            PRESSURE_DISSIPATION: 0.95,
+            PRESSURE_ITERATIONS: 5,
+            CURL: 30
+          };
 
     var stage = {
       width: Math.max(1, canvas.clientWidth || window.innerWidth),
@@ -1014,8 +1027,8 @@
 
       DPR = Math.min(window.devicePixelRatio || 1, pixelRatioCap);
       renderer.setPixelRatio(DPR);
-      if (pointsMat) pointsMat.uniforms.DPR.value = DPR;
-      renderer.setSize(stage.width, stage.height, false);
+      if (pointsMat) pointsMat.uniforms.DPR.value = DPR * RENDER_SCALE;
+      renderer.setSize(stage.width * RENDER_SCALE, stage.height * RENDER_SCALE, false);
 
       camera.aspect = stage.width / stage.height;
       camera.updateProjectionMatrix();
@@ -1054,14 +1067,73 @@
     var fpsCount = 0;
     var visible = true;
 
+    // Adaptive quality: if the device cannot keep up, reduce the fluid rate
+    // and canvas scale first, then stop the canvas entirely so the page and
+    // the bowl stay responsive. The first frame includes shader compilation,
+    // so it is measured too.
+    var quality = 0;
+    var paused = false;
+    var fluidEnabled = true;
+    var watchdogStart = performance.now();
+    var watchdogFrames = 0;
+    var firstFrameDone = false;
+    var loopStart = performance.now();
+
+    function applyQuality() {
+      if (quality === 1) {
+        RENDER_SCALE = 0.6;
+        FLUID_HZ = 10;
+        fluidEnabled = true;
+      } else if (quality === 2) {
+        RENDER_SCALE = 0.5;
+        FLUID_HZ = 0;
+        fluidEnabled = false;
+      } else if (quality === 3) {
+        RENDER_SCALE = 0.5;
+        FLUID_HZ = 0;
+        fluidEnabled = false;
+        paused = true;
+        canvas.style.display = "none";
+        document.body.classList.add("blob-paused");
+        if (statusText) statusText.textContent = "BACKGROUND PAUSED FOR PERFORMANCE";
+      }
+      resize();
+    }
+
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) last = performance.now();
+      if (!document.hidden) {
+        last = performance.now();
+        watchdogStart = performance.now();
+        watchdogFrames = 0;
+      }
     });
 
     function loop(now) {
+      if (paused) return;
       requestAnimationFrame(loop);
 
-      if (!visible || document.hidden) return;
+      if (!visible || document.hidden) {
+        last = now;
+        return;
+      }
+
+      watchdogFrames += 1;
+      if (now - watchdogStart >= 2000) {
+        var watchdogFps = (watchdogFrames * 1000) / (now - watchdogStart);
+        if (watchdogFps < 20 && quality < 1) { quality = 1; applyQuality(); }
+        else if (watchdogFps < 10 && quality < 2) { quality = 2; applyQuality(); }
+        else if (watchdogFps < 5 && quality < 3) { quality = 3; applyQuality(); }
+        watchdogStart = now;
+        watchdogFrames = 0;
+      }
+
+      if (!firstFrameDone) {
+        firstFrameDone = true;
+        watchdogStart = now;
+        watchdogFrames = 0;
+        if (now - loopStart > 2000) { quality = 1; applyQuality(); }
+        if (now - loopStart > 8000) { quality = 2; applyQuality(); }
+      }
 
       var dt = Math.min((now - last) / 1000, 0.1);
       last = now;
@@ -1104,16 +1176,18 @@
         // Run the fluid solver at 30 Hz on mobile while the points keep the
         // display rate. The smoke is the slow part; the particles sample the
         // latest texture and stay smooth.
-        fluidAccumulator += dt;
-        var fluidInterval = 1 / FLUID_HZ;
-        var fluidSteps = 0;
-        while (fluidAccumulator >= fluidInterval && fluidSteps < 2) {
-          if (now - lastPointerMove > 4500) idleSplat(t);
-          fluidStep();
-          fluidAccumulator -= fluidInterval;
-          fluidSteps += 1;
+        if (fluidEnabled) {
+          fluidAccumulator += dt;
+          var fluidInterval = 1 / FLUID_HZ;
+          var fluidSteps = 0;
+          while (fluidAccumulator >= fluidInterval && fluidSteps < 2) {
+            if (now - lastPointerMove > 4500) idleSplat(t);
+            fluidStep();
+            fluidAccumulator -= fluidInterval;
+            fluidSteps += 1;
+          }
+          if (fluidSteps === 2) fluidAccumulator = 0;
         }
-        if (fluidSteps === 2) fluidAccumulator = 0;
 
         camera.updateMatrixWorld();
         group.updateMatrixWorld();

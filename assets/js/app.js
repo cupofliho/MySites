@@ -248,7 +248,7 @@
     const shellWidth = () => Math.max(1, bowlShell.clientWidth);
     const shellHeight = () => Math.max(1, bowlShell.clientHeight);
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isMobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 760;
+    const isMobile = window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 820;
 
     let renderer;
     try {
@@ -594,8 +594,10 @@
       const MAX_CATCHUP_STEPS = isMobile ? 8 : 15;
       let accumulator = 0;
       let pourSimTime = 0;
+      let forcePour = false;
 
-      const playPour = () => {
+      const playPour = (force) => {
+        forcePour = !!force;
         accumulator = 0;
         pourSimTime = 0;
         balls.forEach((ball) => {
@@ -604,13 +606,17 @@
           ball.userData.locked = false;
           ball.userData.sleeping = false;
         });
-        if (reduceMotion) {
+        if (reduceMotion && !force) {
           balls.forEach((ball) => {
             ball.position.copy(ball.userData.target);
             ball.userData.sleeping = true;
           });
           pouring = false;
           poured = true;
+          // The settle check would otherwise skip the first frame and the
+          // labels would never be shown in reduced-motion mode.
+          updateLabels();
+          needsRender = true;
           return;
         }
         poured = false;
@@ -828,17 +834,17 @@
       };
 
       // One entry point for replaying the bowl, so scroll return and the button match.
-      const replayBowl = () => {
+      const replayBowl = (force) => {
         clearHighlights();
         selectBall(null);
-        playPour();
+        playPour(force);
         last = performance.now();
         needsRender = true;
       };
 
       if (bowlReload) {
         bowlReload.addEventListener("click", () => {
-          replayBowl();
+          replayBowl(true);
           bowlReload.classList.remove("is-spinning");
           void bowlReload.offsetWidth;
           bowlReload.classList.add("is-spinning");
@@ -984,6 +990,15 @@
       // not only once the bowl itself is 25% visible.
       bowlObserver.observe(bowlSection);
 
+      // If the bowl is on screen and the pour somehow never starts, start
+      // it. The reload button explicitly bypasses reduced motion.
+      setInterval(() => {
+        if (reduceMotion) return;
+        const rect = bowlSection.getBoundingClientRect();
+        if (rect.bottom <= 0 || rect.top >= window.innerHeight) return;
+        if (!poured && !pouring && !dragState.ball) replayBowl();
+      }, 2000);
+
       const areBallsSettled = () => poured && !pouring && !dragState.ball && balls.every((ball) => ball.userData.sleeping);
       let frameCount = 0;
 
@@ -1005,7 +1020,7 @@
           return;
         }
 
-        if (!reduceMotion) {
+        if (!reduceMotion || forcePour) {
           accumulator += frameDt;
           let steps = 0;
           while (accumulator >= FIXED_STEP && steps < MAX_CATCHUP_STEPS) {
