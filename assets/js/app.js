@@ -567,7 +567,9 @@
           ball.userData.sleeping = false;
         });
         if (reduceMotion) {
-          balls.forEach((ball) => ball.position.copy(ball.userData.target));
+          balls.forEach((ball) => {
+            ball.position.copy(ball.userData.target);
+          });
           pouring = false;
           poured = true;
           return;
