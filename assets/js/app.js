@@ -266,7 +266,7 @@
       camera.position.set(0, 0.55, 5.1);
       camera.lookAt(0, 0, 0);
 
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 2));
       renderer.setSize(shellWidth(), shellHeight(), false);
       renderer.setClearAlpha(0);
       renderer.shadowMap.enabled = !isMobile;
@@ -277,6 +277,12 @@
 
       const bowlGroup = new THREE.Group();
       scene.add(bowlGroup);
+
+      // MeshPhysicalMaterial's clearcoat/ior passes are costly on phones.
+      // Lambert keeps the glass colours/transparency with far less shading.
+      const surfaceMaterial = (params) => isMobile
+        ? new THREE.MeshLambertMaterial(params)
+        : new THREE.MeshPhysicalMaterial(params);
 
       const pmrem = new THREE.PMREMGenerator(renderer);
       const envScene = new THREE.Scene();
@@ -305,16 +311,19 @@
       scene.environment = pmrem.fromScene(envScene, 0.04).texture;
       pmrem.dispose();
 
+      const floorMaterial = isMobile
+        ? new THREE.MeshLambertMaterial({ color: 0x07080d })
+        : new THREE.MeshStandardMaterial({ color: 0x07080d, roughness: 0.18, metalness: 0.45, envMapIntensity: 1.5 });
       const floor = new THREE.Mesh(
         new THREE.CircleGeometry(5, isMobile ? 32 : 64),
-        new THREE.MeshStandardMaterial({ color: 0x07080d, roughness: 0.18, metalness: 0.45, envMapIntensity: 1.5 })
+        floorMaterial
       );
       floor.rotation.x = -Math.PI / 2;
       floor.position.y = -1.18;
       floor.receiveShadow = true;
       scene.add(floor);
 
-      const bowlMaterial = new THREE.MeshPhysicalMaterial({
+      const bowlMaterial = surfaceMaterial({
         color: 0xcfe8ff,
         transparent: true,
         opacity: 0.16,
@@ -341,7 +350,7 @@
 
       const rim = new THREE.Mesh(
         new THREE.TorusGeometry(1.0, 0.035, isMobile ? 12 : 16, isMobile ? 64 : 96),
-        new THREE.MeshPhysicalMaterial({
+        surfaceMaterial({
           color: 0xe8f4ff,
           transparent: true,
           opacity: 0.48,
@@ -358,7 +367,7 @@
       rim.position.y = 0.72;
       bowlGroup.add(rim);
 
-      const bowlOuterMaterial = new THREE.MeshPhysicalMaterial({
+      const bowlOuterMaterial = surfaceMaterial({
         color: 0xcfe8ff,
         transparent: true,
         opacity: 0.07,
@@ -379,7 +388,7 @@
 
       const foot = new THREE.Mesh(
         new THREE.CylinderGeometry(0.44, 0.48, 0.075, 64),
-        new THREE.MeshPhysicalMaterial({
+        surfaceMaterial({
           color: 0xdcefff,
           transparent: true,
           opacity: 0.22,
@@ -475,13 +484,9 @@
       const balls = tech.map((skill, index) => {
         const radius = 0.365 * 0.7;
         const material = isMobile
-          ? new THREE.MeshStandardMaterial({
+          ? new THREE.MeshLambertMaterial({
               map: ballTexture,
-              bumpMap: ballTexture,
-              bumpScale: 0.035,
               color: 0xffffff,
-              roughness: 0.22,
-              metalness: 0.35,
               emissive: new THREE.Color(palette[index % palette.length]),
               emissiveIntensity: 0.12,
             })
@@ -498,7 +503,7 @@
               emissive: new THREE.Color(palette[index % palette.length]),
               emissiveIntensity: 0.12,
             });
-        const ball = new THREE.Mesh(new THREE.SphereGeometry(radius, isMobile ? 24 : 64, isMobile ? 16 : 48), material);
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(radius, isMobile ? 16 : 64, isMobile ? 12 : 48), material);
         ball.castShadow = true;
         ball.receiveShadow = true;
         const target = randomBowlPosition(radius);
@@ -519,7 +524,7 @@
         return ball;
       });
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+      scene.add(new THREE.AmbientLight(0xffffff, isMobile ? 0.55 : 0.4));
       const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
       keyLight.position.set(4, 6, 5);
       keyLight.castShadow = true;
@@ -533,19 +538,21 @@
       keyLight.shadow.bias = -0.0005;
       keyLight.shadow.normalBias = 0.02;
       scene.add(keyLight);
-      const rimLight = new THREE.PointLight(0x7fe7ff, 120, 18, 2);
-      rimLight.position.set(-3, 2, 2);
-      scene.add(rimLight);
-      const fillLight = new THREE.PointLight(0x2f6bff, 100, 18, 2);
-      fillLight.position.set(2, -2, -2);
-      scene.add(fillLight);
+      if (!isMobile) {
+        const rimLight = new THREE.PointLight(0x7fe7ff, 120, 18, 2);
+        rimLight.position.set(-3, 2, 2);
+        scene.add(rimLight);
+        const fillLight = new THREE.PointLight(0x2f6bff, 100, 18, 2);
+        fillLight.position.set(2, -2, -2);
+        scene.add(fillLight);
+      }
 
       const labelItems = tech.map((skill, index) => {
         const el = document.createElement("span");
         el.className = "skill-ball-label";
         el.textContent = skill;
         bowlLabels.appendChild(el);
-        return { ball: balls[index], el };
+        return { ball: balls[index], el, width: 0, height: 0 };
       });
       const leaderNS = "http://www.w3.org/2000/svg";
       const leaderLines = tech.map(() => {
@@ -559,13 +566,32 @@
       });
       const labelVector = new THREE.Vector3();
 
+      // Measure the labels once. The old code read every label's size on
+      // every frame, which forced synchronous layout 16 times per frame.
+      const labelMetrics = { width: 0, height: 0, radius: 0 };
+      const measureLabels = () => {
+        let maxWidth = 0;
+        let maxHeight = 0;
+        labelItems.forEach((item) => {
+          item.width = item.el.offsetWidth;
+          item.height = item.el.offsetHeight;
+          if (item.width > maxWidth) maxWidth = item.width;
+          if (item.height > maxHeight) maxHeight = item.height;
+        });
+        labelMetrics.width = maxWidth;
+        labelMetrics.height = maxHeight;
+        labelMetrics.radius = Math.max(60, Math.min(shellWidth() / 2 - (maxWidth / 2 + 10), shellHeight() / 2 - (maxHeight / 2 + 10)));
+      };
+      measureLabels();
+
       let pouring = false;
       let poured = false;
       let pourStart = 0;
       let bowlVisible = false;
       let last = performance.now();
       const FIXED_STEP = 1 / 60;
-      const MAX_CATCHUP_STEPS = 15;
+      const physicsSubsteps = isMobile ? 3 : 6;
+      const MAX_CATCHUP_STEPS = isMobile ? 8 : 15;
       let accumulator = 0;
       let pourSimTime = 0;
 
@@ -581,6 +607,7 @@
         if (reduceMotion) {
           balls.forEach((ball) => {
             ball.position.copy(ball.userData.target);
+            ball.userData.sleeping = true;
           });
           pouring = false;
           poured = true;
@@ -594,14 +621,15 @@
       const updateLabels = () => {
         const width = shellWidth();
         const height = shellHeight();
-        if (bowlLeaders) bowlLeaders.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        if (bowlLeaders) {
+          const viewBox = `0 0 ${width} ${height}`;
+          if (bowlLeaders.getAttribute("viewBox") !== viewBox) bowlLeaders.setAttribute("viewBox", viewBox);
+        }
         const cx = width / 2;
         const cy = height / 2;
-        const maxLabelWidth = Math.max(0, ...labelItems.map(({ el }) => el.offsetWidth));
-        const maxLabelHeight = Math.max(0, ...labelItems.map(({ el }) => el.offsetHeight));
-        const ringRadius = Math.max(60, Math.min(width / 2 - (maxLabelWidth / 2 + 10), height / 2 - (maxLabelHeight / 2 + 10)));
+        const ringRadius = labelMetrics.radius;
         let labelOffset = 0;
-        labelItems.forEach(({ ball, el }, index) => {
+        labelItems.forEach(({ ball, el, width: labelWidth }, index) => {
           if (!poured) {
             el.classList.remove("is-visible");
             if (leaderLines[index]) {
@@ -610,7 +638,6 @@
             }
             return;
           }
-          const labelWidth = el.offsetWidth || 0;
           const angle = -Math.PI / 2 + (labelOffset + labelWidth / 2) / ringRadius;
           const labelX = cx + Math.cos(angle) * ringRadius;
           const labelY = cy + Math.sin(angle) * ringRadius;
@@ -654,6 +681,7 @@
       const cameraDirection = new THREE.Vector3();
       let hovered = null;
       let selected = null;
+      let needsRender = true;
 
       const gravity = new THREE.Vector3(0, -40, 0);
       const restitution = 0.05;
@@ -694,6 +722,8 @@
         }
       };
 
+      const collisionDelta = new THREE.Vector3();
+
       const resolveBallCollisions = () => {
         for (let i = 0; i < balls.length; i += 1) {
           for (let j = i + 1; j < balls.length; j += 1) {
@@ -703,7 +733,7 @@
             const bStatic = isStaticBall(b);
             if (aStatic && bStatic) continue;
 
-            const delta = new THREE.Vector3().subVectors(b.position, a.position);
+            const delta = collisionDelta.subVectors(b.position, a.position);
             const distance = delta.length();
             const minDistance = a.userData.radius + b.userData.radius;
             if (distance === 0 || distance >= minDistance) continue;
@@ -732,7 +762,7 @@
       };
 
       const physicsStep = (dt) => {
-        const steps = 6;
+        const steps = physicsSubsteps;
         const step = dt / steps;
         for (let s = 0; s < steps; s += 1) {
           balls.forEach((ball) => {
@@ -794,6 +824,7 @@
         } else if (bowlTooltip) {
           bowlTooltip.classList.remove("is-visible");
         }
+        needsRender = true;
       };
 
       // One entry point for replaying the bowl, so scroll return and the button match.
@@ -802,6 +833,7 @@
         selectBall(null);
         playPour();
         last = performance.now();
+        needsRender = true;
       };
 
       if (bowlReload) {
@@ -847,6 +879,7 @@
         } else {
           bowlCanvas.style.cursor = "default";
         }
+        needsRender = true;
       };
 
       bowlCanvas.addEventListener("pointerdown", (event) => {
@@ -921,10 +954,20 @@
         const height = shellHeight();
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 2));
         renderer.setSize(width, height, false);
+        measureLabels();
+        updateLabels();
+        needsRender = true;
       };
       window.addEventListener("resize", resizeBowl);
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          measureLabels();
+          needsRender = true;
+        }).catch(() => {});
+      }
 
       const bowlObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
@@ -941,6 +984,9 @@
       // not only once the bowl itself is 25% visible.
       bowlObserver.observe(bowlSection);
 
+      const areBallsSettled = () => poured && !pouring && !dragState.ball && balls.every((ball) => ball.userData.sleeping);
+      let frameCount = 0;
+
       const animate = (now) => {
         requestAnimationFrame(animate);
         if (!bowlVisible) {
@@ -948,8 +994,17 @@
           last = now;
           return;
         }
-        const frameDt = Math.min(0.25, (now - last) / 1000);
+        const frameDt = Math.min(isMobile ? 1 / 30 : 0.25, Math.max(0, (now - last) / 1000));
         last = now;
+
+        if (areBallsSettled()) {
+          if (needsRender) {
+            renderer.render(scene, camera);
+            needsRender = false;
+          }
+          return;
+        }
+
         if (!reduceMotion) {
           accumulator += frameDt;
           let steps = 0;
@@ -971,10 +1026,18 @@
             ball.userData.velocity.set(0, 0, 0);
             ball.userData.sleeping = true;
           });
+          // One final label pass so the leaders match the settled balls
+          // before the loop stops rendering.
+          updateLabels();
+          needsRender = true;
         }
-        updateLabels();
+        // Labels are DOM layout; at 30 fps on mobile they still track the
+        // pour closely, but they no longer force a layout read every frame.
+        if (!isMobile || dragState.ball || frameCount % 2 === 0) updateLabels();
         updateTooltipPosition();
         renderer.render(scene, camera);
+        needsRender = false;
+        frameCount += 1;
       };
       requestAnimationFrame(animate);
     }
@@ -1264,6 +1327,7 @@
   const railViewport = $("#railViewport");
   const railTrack = $("#projectGrid");
   const railCode = $("#railCode");
+  const railShell = $("#railShell");
 
   if (railViewport && railTrack) {
     const railCards = $$(".project", railTrack);
@@ -1333,6 +1397,7 @@
       railMoved = true;
       railPointerId = event.pointerId;
       railViewport.classList.add("is-dragging");
+      if (railShell) railShell.classList.add("is-dragging");
       try {
         railViewport.setPointerCapture(event.pointerId);
       } catch (error) {
@@ -1347,6 +1412,7 @@
       railDragging = false;
       railPointerId = null;
       railViewport.classList.remove("is-dragging");
+      if (railShell) railShell.classList.remove("is-dragging");
       if (railMoved) railSuppressClick = true;
       railMoved = false;
       lastFrame = performance.now();
@@ -1474,16 +1540,19 @@
       requestAnimationFrame(animateRail);
     };
 
-    railViewport.addEventListener("pointerdown", startRailCandidate);
-    railViewport.addEventListener("pointermove", moveRail, { passive: false });
-    railViewport.addEventListener("pointerup", endRailPointer);
-    railViewport.addEventListener("pointercancel", cancelRailPointer);
-    railViewport.addEventListener("lostpointercapture", (event) => {
+    // The whole rail shell is the drag surface, including the label bar, so
+    // a grab can start anywhere above the strip instead of only on the track.
+    const railHitArea = railShell || railViewport;
+    railHitArea.addEventListener("pointerdown", startRailCandidate);
+    railHitArea.addEventListener("pointermove", moveRail, { passive: false });
+    railHitArea.addEventListener("pointerup", endRailPointer);
+    railHitArea.addEventListener("pointercancel", cancelRailPointer);
+    railHitArea.addEventListener("lostpointercapture", (event) => {
       if (railDragging) endRailDrag(event);
       else if (railCandidate) cancelRailCandidate(event);
     });
-    railViewport.addEventListener("dragstart", (event) => event.preventDefault());
-    railViewport.addEventListener("click", suppressRailClick, true);
+    railHitArea.addEventListener("dragstart", (event) => event.preventDefault());
+    railHitArea.addEventListener("click", suppressRailClick, true);
 
     requestAnimationFrame(animateRail);
   }

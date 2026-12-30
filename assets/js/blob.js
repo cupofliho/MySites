@@ -32,6 +32,14 @@
       return;
     }
 
+    var isMobile = window.matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 820;
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Mobile gets a lighter field, a coarser fluid grid and a 1x drawing
+    // buffer. The background is soft, so the extra resolution buys nothing
+    // while the fill-rate cost of every particle is paid on every frame.
+    var pixelRatioCap = isMobile ? 1 : 2;
+
     var renderer;
     try {
       renderer = new THREE.WebGLRenderer({
@@ -45,27 +53,24 @@
       return;
     }
 
-    var DPR = Math.min(window.devicePixelRatio || 1, 2);
+    var DPR = Math.min(window.devicePixelRatio || 1, pixelRatioCap);
     renderer.setPixelRatio(DPR);
     renderer.setClearColor(0x000000, 0);
     renderer.setClearAlpha(0);
     renderer.autoClear = false;
 
-    var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 760;
-    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    var PARTICLE_COUNT = isMobile ? 18000 : 140000;
+    var PARTICLE_COUNT = isMobile ? 5500 : 140000;
     var TEX_SIZE = isMobile ? 256 : 512;
 
     var FLUID = isMobile
       ? {
-          SIM: 96,
-          DYE: 192,
+          SIM: 56,
+          DYE: 112,
           VELOCITY_DISSIPATION: 0.98,
           DENSITY_DISSIPATION: 0.97,
           PRESSURE_DISSIPATION: 0.95,
-          PRESSURE_ITERATIONS: 3,
-          CURL: 16
+          PRESSURE_ITERATIONS: 2,
+          CURL: 6
         }
       : {
           SIM: 192,
@@ -1007,8 +1012,9 @@
       stage.width = Math.max(1, rect.width);
       stage.height = Math.max(1, rect.height);
 
-      var pixelRatio = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
-      renderer.setPixelRatio(pixelRatio);
+      DPR = Math.min(window.devicePixelRatio || 1, pixelRatioCap);
+      renderer.setPixelRatio(DPR);
+      if (pointsMat) pointsMat.uniforms.DPR.value = DPR;
       renderer.setSize(stage.width, stage.height, false);
 
       camera.aspect = stage.width / stage.height;
@@ -1038,6 +1044,8 @@
     // Loop
     // -------------------------------------------------------------
     var invCam = new THREE.Matrix4();
+    var FLUID_HZ = isMobile ? 30 : 60;
+    var fluidAccumulator = 0;
     var last = performance.now();
     var start = last;
     var firstFrame = true;
@@ -1092,8 +1100,20 @@
         }
       } else {
         gazeLoop(t);
-        if (now - lastPointerMove > 4500) idleSplat(t);
-        fluidStep();
+
+        // Run the fluid solver at 30 Hz on mobile while the points keep the
+        // display rate. The smoke is the slow part; the particles sample the
+        // latest texture and stay smooth.
+        fluidAccumulator += dt;
+        var fluidInterval = 1 / FLUID_HZ;
+        var fluidSteps = 0;
+        while (fluidAccumulator >= fluidInterval && fluidSteps < 2) {
+          if (now - lastPointerMove > 4500) idleSplat(t);
+          fluidStep();
+          fluidAccumulator -= fluidInterval;
+          fluidSteps += 1;
+        }
+        if (fluidSteps === 2) fluidAccumulator = 0;
 
         camera.updateMatrixWorld();
         group.updateMatrixWorld();
