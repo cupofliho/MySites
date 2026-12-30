@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0b1728">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>Optimus Prime: Transform Run</title>
 <style>
   * { box-sizing: border-box; }
@@ -493,7 +494,6 @@
     #mute { right: 12px; }
   }
 </style>
-  <link rel="stylesheet" href="../assets/project-back.css">
 </head>
 <body data-mode="ready">
 <canvas id="game" aria-label="Optimus Prime platformer. Move with the arrow keys or touch controls, jump with Space or tap, and press T or the TRANSFORM button to switch between robot and truck modes."></canvas>
@@ -2274,6 +2274,5 @@ window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 150));
 requestAnimationFrame(loop);
 </script>
-  <script src="../assets/project-back.js"></script>
 </body>
 </html>

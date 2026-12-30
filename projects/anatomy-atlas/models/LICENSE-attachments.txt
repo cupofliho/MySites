@@ -3,4 +3,3 @@ attachments.json / attachments.bin: muscle origin and insertion surfaces adapted
 (c) The Database Center for Life Science. Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
 Changes: refitted to the human-muscle-rig skeleton, subdivided, some surfaces mirrored or re-labelled.
 organs.json / organs.bin: organs from Z-Anatomy, CC BY-SA 4.0, refitted to the same skeleton and simplified.
-head.json / head.bin: head muscles, eyes and related parts from Z-Anatomy, CC BY-SA 4.0, refitted and simplified.
