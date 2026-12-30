@@ -1009,7 +1009,7 @@
           last = now;
           return;
         }
-        const frameDt = Math.min(isMobile ? 1 / 30 : 0.25, Math.max(0, (now - last) / 1000));
+        const frameDt = Math.min(isMobile ? 0.1 : 0.25, Math.max(0, (now - last) / 1000));
         last = now;
 
         if (areBallsSettled()) {
@@ -1361,6 +1361,7 @@
     let railStartPos = 0;
     let railMoved = false;
     let railSuppressClick = false;
+    let railHoldUntil = 0; // touch only: stay put after a swipe
 
     const addRailClones = () => {
       railClones.forEach((clone) => clone.remove());
@@ -1426,6 +1427,7 @@
       if (event && event.pointerId != null && event.pointerId !== railPointerId) return;
       railDragging = false;
       railPointerId = null;
+      if (event && event.pointerType === "touch") railHoldUntil = performance.now() + 6000;
       railViewport.classList.remove("is-dragging");
       if (railShell) railShell.classList.remove("is-dragging");
       if (railMoved) railSuppressClick = true;
@@ -1469,7 +1471,9 @@
         const dx = event.clientX - railStartX;
         const loopWidth = railLoopWidth();
         if (loopWidth > 0) {
-          railPos = Math.min(Math.max(railStartPos - dx, 0), loopWidth);
+          railPos = event.pointerType === "touch"
+            ? (((railStartPos - dx) % loopWidth) + loopWidth) % loopWidth
+            : Math.min(Math.max(railStartPos - dx, 0), loopWidth);
         }
         updateRail();
         if (event.cancelable) event.preventDefault();
@@ -1485,7 +1489,9 @@
         beginRailDrag(event);
         const loopWidth = railLoopWidth();
         if (loopWidth > 0) {
-          railPos = Math.min(Math.max(railStartPos - dx, 0), loopWidth);
+          railPos = event.pointerType === "touch"
+            ? (((railStartPos - dx) % loopWidth) + loopWidth) % loopWidth
+            : Math.min(Math.max(railStartPos - dx, 0), loopWidth);
         }
         updateRail();
         if (event.cancelable) event.preventDefault();
@@ -1543,7 +1549,7 @@
     const animateRail = (now) => {
       const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
       lastFrame = now;
-      if (!railDragging) {
+      if (!railDragging && now >= railHoldUntil) {
         const loopWidth = railLoopWidth();
         if (loopWidth > 0) {
           railPos += railSpeed * dt;
@@ -1563,7 +1569,9 @@
     railHitArea.addEventListener("pointerup", endRailPointer);
     railHitArea.addEventListener("pointercancel", cancelRailPointer);
     railHitArea.addEventListener("lostpointercapture", (event) => {
-      if (railDragging) endRailDrag(event);
+      // On touch, the pressed child loses its implicit capture as the drag starts.
+      // Only the viewport losing capture means the drag is over.
+      if (railDragging && event.target === railViewport) endRailDrag(event);
       else if (railCandidate) cancelRailCandidate(event);
     });
     railHitArea.addEventListener("dragstart", (event) => event.preventDefault());

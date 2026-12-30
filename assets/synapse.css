@@ -1763,3 +1763,39 @@ body.blob-paused #blobCanvas {
 .mobile-nav a.is-active::after {
   transform: scaleX(1);
 }
+
+/* Touch-device background (added by blob.js). Only transforms animate. */
+.blob-lite { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.blob-lite::before,
+.blob-lite::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 130vmin;
+  height: 130vmin;
+  margin: -65vmin 0 0 -65vmin;
+  border-radius: 50%;
+  will-change: transform;
+}
+.blob-lite::before {
+  background: radial-gradient(ellipse 52% 40% at 42% 45%, rgba(141, 111, 255, 0.42), transparent 100%),
+    radial-gradient(ellipse 36% 48% at 62% 58%, rgba(216, 200, 255, 0.2), transparent 100%);
+  animation: liteBreathe 9s ease-in-out infinite alternate;
+}
+.blob-lite::after {
+  background-image: radial-gradient(circle, rgba(216, 200, 255, 0.75) 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(141, 111, 255, 0.8) 1.2px, transparent 2px);
+  background-size: 23px 29px, 37px 31px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 20%, transparent 75%);
+  mask-image: radial-gradient(closest-side, #000 20%, transparent 75%);
+  animation: liteSpin 60s linear infinite;
+}
+@keyframes liteBreathe {
+  from { transform: translate3d(-5%, -3%, 0) rotate(-12deg) scale(0.92); }
+  to { transform: translate3d(5%, 4%, 0) rotate(18deg) scale(1.08); }
+}
+@keyframes liteSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .blob-lite::before, .blob-lite::after { animation: none; }
+}

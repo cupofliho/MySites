@@ -21,6 +21,21 @@
       document.body.classList.add('no-gl');
     }
 
+    // Touch devices get a CSS-only field: the WebGL particles and fluid stall
+    // some phone GPUs for seconds per frame, which also freezes the skills bowl.
+    if (window.matchMedia('(pointer: coarse)').matches) {
+      var lite = document.createElement('div');
+      lite.className = 'blob-lite';
+      lite.setAttribute('aria-hidden', 'true');
+      if (canvas) {
+        canvas.parentNode.insertBefore(lite, canvas);
+        canvas.style.display = 'none';
+      }
+      if (hint) hint.style.display = 'none';
+      if (statusText) statusText.textContent = 'MOBILE · LIGHT FIELD';
+      return;
+    }
+
     if (!window.THREE) {
       fail('Three.js could not be loaded', 'Check your connection and reload the page.');
       return;

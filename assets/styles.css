@@ -1352,7 +1352,7 @@ button {
 }
 
 @media (pointer: coarse) {
-  .rail-viewport { touch-action: none; }
+  .rail-viewport { touch-action: pan-y; }
 }
 
 .rail-viewport.is-dragging .project:hover {
