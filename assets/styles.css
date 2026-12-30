@@ -1338,13 +1338,18 @@ button {
   position: relative;
   overflow: hidden;
   touch-action: pan-y;
-  cursor: default;
+  cursor: grab;
   user-select: none;
   -webkit-user-select: none;
 }
 
 .rail-viewport.is-dragging {
   cursor: grabbing;
+  touch-action: none;
+}
+
+.rail-viewport.is-dragging .project:hover {
+  transform: translateY(0);
 }
 
 .rail-viewport:focus-visible {

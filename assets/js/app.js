@@ -1259,6 +1259,14 @@
     const railNote = railTrack.querySelector(".project-note");
     const railClones = [];
     let railCodeText = "";
+    let railCandidate = false;
+    let railDragging = false;
+    let railPointerId = null;
+    let railStartX = 0;
+    let railStartY = 0;
+    let railStartPos = 0;
+    let railMoved = false;
+    let railSuppressClick = false;
 
     const addRailClones = () => {
       railClones.forEach((clone) => clone.remove());
@@ -1304,6 +1312,120 @@
       setRailCode(title);
     };
 
+    const beginRailDrag = (event) => {
+      railDragging = true;
+      railCandidate = false;
+      railMoved = true;
+      railPointerId = event.pointerId;
+      railViewport.classList.add("is-dragging");
+      try {
+        railViewport.setPointerCapture(event.pointerId);
+      } catch (error) {
+        // Pointer capture is an enhancement; the drag still works while the pointer is over the strip.
+      }
+      lastFrame = performance.now();
+    };
+
+    const endRailDrag = (event) => {
+      if (!railDragging) return;
+      if (event && event.pointerId != null && event.pointerId !== railPointerId) return;
+      railDragging = false;
+      railPointerId = null;
+      railViewport.classList.remove("is-dragging");
+      if (railMoved) railSuppressClick = true;
+      railMoved = false;
+      lastFrame = performance.now();
+      if (event && event.pointerId != null) {
+        try {
+          if (railViewport.hasPointerCapture(event.pointerId)) {
+            railViewport.releasePointerCapture(event.pointerId);
+          }
+        } catch (error) {
+          // The pointer may already have been released.
+        }
+      }
+    };
+
+    const cancelRailCandidate = (event) => {
+      if (!railCandidate) return;
+      if (event && event.pointerId != null && event.pointerId !== railPointerId) return;
+      railCandidate = false;
+      railPointerId = null;
+      railMoved = false;
+    };
+
+    const startRailCandidate = (event) => {
+      if (railDragging || railCandidate) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      railCandidate = true;
+      railPointerId = event.pointerId;
+      railStartX = event.clientX;
+      railStartY = event.clientY;
+      railStartPos = railPos;
+      railMoved = false;
+      railSuppressClick = false;
+    };
+
+    const moveRail = (event) => {
+      if (railPointerId == null || event.pointerId !== railPointerId) return;
+
+      if (railDragging) {
+        const dx = event.clientX - railStartX;
+        const loopWidth = railLoopWidth();
+        if (loopWidth > 0) {
+          railPos = Math.min(Math.max(railStartPos - dx, 0), loopWidth);
+        }
+        updateRail();
+        if (event.cancelable) event.preventDefault();
+        return;
+      }
+
+      if (!railCandidate) return;
+      const dx = event.clientX - railStartX;
+      const dy = event.clientY - railStartY;
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+
+      if (Math.abs(dx) > Math.abs(dy)) {
+        beginRailDrag(event);
+        const loopWidth = railLoopWidth();
+        if (loopWidth > 0) {
+          railPos = Math.min(Math.max(railStartPos - dx, 0), loopWidth);
+        }
+        updateRail();
+        if (event.cancelable) event.preventDefault();
+      } else {
+        // Vertical movement belongs to the page (especially on touch).
+        if (event.pointerType === "mouse") railSuppressClick = true;
+        cancelRailCandidate(event);
+      }
+    };
+
+    const endRailPointer = (event) => {
+      if (railPointerId == null || (event.pointerId != null && event.pointerId !== railPointerId)) return;
+      if (railDragging) {
+        endRailDrag(event);
+      } else if (railCandidate) {
+        // A click without movement should still open the project.
+        cancelRailCandidate(event);
+      }
+    };
+
+    const cancelRailPointer = (event) => {
+      if (railPointerId == null || (event.pointerId != null && event.pointerId !== railPointerId)) return;
+      if (railDragging) {
+        endRailDrag(event);
+      } else {
+        cancelRailCandidate(event);
+      }
+    };
+
+    const suppressRailClick = (event) => {
+      if (!railSuppressClick) return;
+      railSuppressClick = false;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+
     if ("IntersectionObserver" in window) {
       const railObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
@@ -1325,15 +1447,29 @@
     const animateRail = (now) => {
       const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
       lastFrame = now;
-      const loopWidth = railLoopWidth();
-      if (loopWidth > 0) {
-        railPos += railSpeed * dt;
-        const wraps = Math.floor(railPos / loopWidth);
-        if (wraps > 0) railPos -= wraps * loopWidth;
+      if (!railDragging) {
+        const loopWidth = railLoopWidth();
+        if (loopWidth > 0) {
+          railPos += railSpeed * dt;
+          const wraps = Math.floor(railPos / loopWidth);
+          if (wraps > 0) railPos -= wraps * loopWidth;
+        }
       }
       updateRail();
       requestAnimationFrame(animateRail);
     };
+
+    railViewport.addEventListener("pointerdown", startRailCandidate);
+    railViewport.addEventListener("pointermove", moveRail, { passive: false });
+    railViewport.addEventListener("pointerup", endRailPointer);
+    railViewport.addEventListener("pointercancel", cancelRailPointer);
+    railViewport.addEventListener("lostpointercapture", (event) => {
+      if (railDragging) endRailDrag(event);
+      else if (railCandidate) cancelRailCandidate(event);
+    });
+    railViewport.addEventListener("dragstart", (event) => event.preventDefault());
+    railViewport.addEventListener("click", suppressRailClick, true);
+
     requestAnimationFrame(animateRail);
   }
 
