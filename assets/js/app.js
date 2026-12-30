@@ -248,10 +248,11 @@
     const shellWidth = () => Math.max(1, bowlShell.clientWidth);
     const shellHeight = () => Math.max(1, bowlShell.clientHeight);
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isMobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 760;
 
     let renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas: bowlCanvas, antialias: true, alpha: true });
+      renderer = new THREE.WebGLRenderer({ canvas: bowlCanvas, antialias: !isMobile, alpha: true });
     } catch (error) {
       renderer = null;
     }
@@ -265,10 +266,10 @@
       camera.position.set(0, 0.55, 5.1);
       camera.lookAt(0, 0, 0);
 
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
       renderer.setSize(shellWidth(), shellHeight(), false);
       renderer.setClearAlpha(0);
-      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.enabled = !isMobile;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.15;
@@ -305,7 +306,7 @@
       pmrem.dispose();
 
       const floor = new THREE.Mesh(
-        new THREE.CircleGeometry(5, 64),
+        new THREE.CircleGeometry(5, isMobile ? 32 : 64),
         new THREE.MeshStandardMaterial({ color: 0x07080d, roughness: 0.18, metalness: 0.45, envMapIntensity: 1.5 })
       );
       floor.rotation.x = -Math.PI / 2;
@@ -335,11 +336,11 @@
         new THREE.Vector2(1.0, 0.48),
         new THREE.Vector2(0.94, 0.72),
       ];
-      const bowl = new THREE.Mesh(new THREE.LatheGeometry(bowlPoints, 64), bowlMaterial);
+      const bowl = new THREE.Mesh(new THREE.LatheGeometry(bowlPoints, isMobile ? 48 : 64), bowlMaterial);
       bowlGroup.add(bowl);
 
       const rim = new THREE.Mesh(
-        new THREE.TorusGeometry(1.0, 0.035, 16, 96),
+        new THREE.TorusGeometry(1.0, 0.035, isMobile ? 12 : 16, isMobile ? 64 : 96),
         new THREE.MeshPhysicalMaterial({
           color: 0xe8f4ff,
           transparent: true,
@@ -371,7 +372,7 @@
         depthWrite: false,
       });
       const bowlOuter = new THREE.Mesh(
-        new THREE.LatheGeometry(bowlPoints.map((point) => new THREE.Vector2(point.x + 0.022, point.y)), 64),
+        new THREE.LatheGeometry(bowlPoints.map((point) => new THREE.Vector2(point.x + 0.022, point.y)), isMobile ? 48 : 64),
         bowlOuterMaterial
       );
       bowlGroup.add(bowlOuter);
@@ -473,20 +474,31 @@
 
       const balls = tech.map((skill, index) => {
         const radius = 0.365 * 0.7;
-        const material = new THREE.MeshPhysicalMaterial({
-          map: ballTexture,
-          bumpMap: ballTexture,
-          bumpScale: 0.035,
-          color: 0xffffff,
-          roughness: 0.22,
-          metalness: 0.35,
-          clearcoat: 1,
-          clearcoatRoughness: 0.05,
-          envMapIntensity: 1.6,
-          emissive: new THREE.Color(palette[index % palette.length]),
-          emissiveIntensity: 0.12,
-        });
-        const ball = new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 48), material);
+        const material = isMobile
+          ? new THREE.MeshStandardMaterial({
+              map: ballTexture,
+              bumpMap: ballTexture,
+              bumpScale: 0.035,
+              color: 0xffffff,
+              roughness: 0.22,
+              metalness: 0.35,
+              emissive: new THREE.Color(palette[index % palette.length]),
+              emissiveIntensity: 0.12,
+            })
+          : new THREE.MeshPhysicalMaterial({
+              map: ballTexture,
+              bumpMap: ballTexture,
+              bumpScale: 0.035,
+              color: 0xffffff,
+              roughness: 0.22,
+              metalness: 0.35,
+              clearcoat: 1,
+              clearcoatRoughness: 0.05,
+              envMapIntensity: 1.6,
+              emissive: new THREE.Color(palette[index % palette.length]),
+              emissiveIntensity: 0.12,
+            });
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(radius, isMobile ? 24 : 64, isMobile ? 16 : 48), material);
         ball.castShadow = true;
         ball.receiveShadow = true;
         const target = randomBowlPosition(radius);
@@ -909,6 +921,7 @@
         const height = shellHeight();
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
         renderer.setSize(width, height, false);
       };
       window.addEventListener("resize", resizeBowl);

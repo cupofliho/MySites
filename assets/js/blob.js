@@ -54,18 +54,18 @@
     var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 760;
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    var PARTICLE_COUNT = isMobile ? 50000 : 140000;
+    var PARTICLE_COUNT = isMobile ? 18000 : 140000;
     var TEX_SIZE = isMobile ? 256 : 512;
 
     var FLUID = isMobile
       ? {
-          SIM: 128,
-          DYE: 256,
+          SIM: 96,
+          DYE: 192,
           VELOCITY_DISSIPATION: 0.98,
           DENSITY_DISSIPATION: 0.97,
           PRESSURE_DISSIPATION: 0.95,
-          PRESSURE_ITERATIONS: 4,
-          CURL: 24
+          PRESSURE_ITERATIONS: 3,
+          CURL: 16
         }
       : {
           SIM: 192,
@@ -1007,7 +1007,7 @@
       stage.width = Math.max(1, rect.width);
       stage.height = Math.max(1, rect.height);
 
-      var pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      var pixelRatio = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
       renderer.setPixelRatio(pixelRatio);
       renderer.setSize(stage.width, stage.height, false);
 

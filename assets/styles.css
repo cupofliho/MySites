@@ -3318,3 +3318,15 @@ button {
   margin-top: 18px;
   font-size: clamp(1.25rem, 1.7vw, 1.75rem);
 }
+
+
+@media (max-width: 900px) {
+  .project-label {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .rail-viewport {
+    overscroll-behavior: contain;
+  }
+}
